@@ -147,7 +147,7 @@ fout()  { printf '  %s■%s %s%s%s\n' "$ROOD" "$R" "$B" "$*" "$R" >&2; }
 grijs() { printf '    %s%s%s\n' "$D" "$*" "$R"; }
 
 stop_met() { echo; fout "$1"; [[ -n "${2:-}" ]] && grijs "$2"; echo; exit 1; }
-klaar_zonder() { echo; info "${1:-Niets gedaan. Tot een volgende keer.}"; echo; exit 0; }
+klaar_zonder() { echo; info "${1:-Er is niets veranderd. Tot de volgende keer.}"; echo; exit 0; }
 
 # ---------------------------------------------------------------------------
 #  Vragen
@@ -277,9 +277,9 @@ stap() { # titel, functie
     echo
     tail -n 18 "$LOG" | sed "s/^/    ${D}│${R} /"
     echo
-    grijs "Volledig logboek: $LOG"
+    grijs "Het hele logboek: $LOG"
     [[ -f "$GEGEVENS" ]] && grijs "Je gegevens tot nu toe: $GEGEVENS"
-    grijs "Kom je er niet uit? Open een issue op github.com/ITCompleet/riantnode-installer met dit logboek erbij."
+    grijs "Kom je er niet uit? Meld het op github.com/ITCompleet/riantnode-installer en stuur dit logboek mee."
     echo
     exit 1
   fi
@@ -387,7 +387,7 @@ controleer_systeem() {
     *) stop_met "Processor $(uname -m) wordt niet ondersteund (alleen x86_64 en arm64)." ;;
   esac
   if [[ $NIET_INTERACTIEF == 0 ]] && ! heeft_tty; then
-    stop_met "Geen terminal om vragen te stellen." "Draai interactief, of gebruik RN_JA=1 met de variabelen uit --help."
+    stop_met "Er is geen terminal om vragen te stellen." "Start de installer in een gewone terminal, of gebruik RN_JA=1 met de variabelen uit --help."
   fi
   command -v curl >/dev/null || stop_met "curl ontbreekt." "Installeer het eerst: apt-get install -y curl"
   local code; code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://github.com || true)
@@ -530,8 +530,8 @@ toon_detectie() {
   echo
   info "$OS_NAAM, $ARCH, $(ram_mb) MB geheugen, $(vrij_gb) GB vrij"
   if [[ $RIANT == j ]]; then
-    goed "RiantNode-VPS: $PUBLIEK_IP hoort bij onze reeks"
-    grijs "Poort 25 staat dicht op RiantNode-VPS'en. Mail gaat via een externe SMTP-dienst."
+    goed "RiantNode-VPS: $PUBLIEK_IP hoort bij ons netwerk"
+    grijs "Op een RiantNode-VPS staat poort 25 dicht. Mail versturen kan via een externe SMTP-dienst."
   elif [[ "$PUBLIEK_IP" != "$LOKAAL_IP" ]]; then
     info "IP-adres: $PUBLIEK_IP (lokaal $LOKAAL_IP, achter NAT)"
   else
@@ -641,7 +641,7 @@ if ($actie === 'egg') {
         echo "Egg bijgewerkt: $naam (nest $nestNaam)\n";
     } else {
         $egg = $app->make(Pterodactyl\Services\Eggs\Sharing\EggImporterService::class)->handle($bestand, $nest->id);
-        echo "Egg geimporteerd: {$egg->name} (nest $nestNaam, id {$egg->id})\n";
+        echo "Egg geïmporteerd: {$egg->name} (nest $nestNaam, id {$egg->id})\n";
     }
     return;
 }
@@ -752,15 +752,15 @@ controleer_dns() { # domein, variabele die leeg wordt als je zonder domein verde
       let_op "$dom heeft (nog) geen A-record."
     else
       let_op "$dom wijst naar $wijst, maar deze server is $PUBLIEK_IP."
-      grijs "Gebruik je Cloudflare? Zet de wolk op grijs (DNS only): Let's Encrypt en Wings werken niet via de proxy."
+      grijs "Gebruik je Cloudflare? Zet de oranje wolk dan op grijs (DNS only), want Let's Encrypt en Wings werken niet via de proxy."
     fi
-    grijs "Maak een A-record van $dom naar $PUBLIEK_IP. Zonder dat lukt het certificaat niet."
+    grijs "Maak een A-record voor $dom dat naar $PUBLIEK_IP wijst. Zonder dat lukt het certificaat niet."
     [[ $NIET_INTERACTIEF == 1 ]] && stop_met "Het domein wijst niet naar deze server." "Zet de DNS goed, of laat het domein leeg voor een installatie op IP."
     opnieuw=""
-    vraag_jn opnieuw "DNS aangepast? Opnieuw meten" "Kies n om zonder domein en SSL verder te gaan, op het IP-adres." j
+    vraag_jn opnieuw "DNS aangepast? Opnieuw meten" "Typ n om zonder domein en SSL verder te gaan, op het IP-adres." j
     if [[ $opnieuw != j ]]; then
       printf -v "$__var" '%s' ""
-      let_op "Dan zonder domein, op $PUBLIEK_IP."
+      let_op "Dan gaan we zonder domein verder, op $PUBLIEK_IP."
       return 0
     fi
   done
@@ -808,7 +808,7 @@ vraag_email() {
     vraag RN_EMAIL "E-mailadres voor je beheeraccount" "$1" ""
     [[ "$RN_EMAIL" =~ ^[^@[:space:]]+@[^@[:space:]]+\.[a-zA-Z]{2,}$ ]] && return 0
     [[ $NIET_INTERACTIEF == 1 ]] && stop_met "RN_EMAIL ontbreekt of is ongeldig."
-    let_op "Dat is geen e-mailadres. Bijvoorbeeld jij@voorbeeld.nl"; RN_EMAIL=""
+    let_op "Dat is geen geldig e-mailadres. Een voorbeeld: jij@voorbeeld.nl"; RN_EMAIL=""
   done
 }
 
@@ -826,7 +826,7 @@ kies_eggs() { # titel, aanwezige ids, standaard aan
     return 0
   fi
   printf '\n  %s▸%s %s%s%s\n' "$ERTS" "$R" "$B" "$titel" "$R"
-  grijs "Typ nummers om aan of uit te zetten, Enter als het goed is."
+  grijs "Typ de nummers die je aan of uit wilt zetten. Druk op Enter als het goed is."
   while true; do
     printf '   %s·  %s%s[x]%s %-26s %s%s%s\n' "$D" "$R" "$D" "$R" "Minecraft Java" "$D" "zit standaard in Pterodactyl" "$R"
     i=0
@@ -868,7 +868,7 @@ vragenronde_pterodactyl() {
 
   local dom_label="Domein voor het panel"
   [[ $RN_MODUS == wings ]] && dom_label="Domein van deze node"
-  vraag_domein "$dom_label" "Bijvoorbeeld panel.jouwdomein.nl, met een A-record naar ${PUBLIEK_IP}. Leeg laten: alles op het IP-adres, zonder SSL." RN_DOMEIN
+  vraag_domein "$dom_label" "Bijvoorbeeld panel.jouwdomein.nl, met een A-record naar ${PUBLIEK_IP}. Laat je het leeg, dan draait alles op het IP-adres, zonder SSL." RN_DOMEIN
   if [[ -n "$RN_DOMEIN" ]]; then
     ja_nee RN_SSL j
     [[ $RN_SSL == j ]] && controleer_dns "$RN_DOMEIN" RN_DOMEIN
@@ -884,10 +884,10 @@ vragenronde_pterodactyl() {
   if [[ $SCHEME == https || $PANEEL_POORT == 80 ]]; then PANEEL_URL="$SCHEME://$NODE_FQDN"; else PANEEL_URL="http://$NODE_FQDN:$PANEEL_POORT"; fi
 
   if [[ $RN_MODUS != wings ]]; then
-    vraag_email "Je logt hiermee in op het panel. Let's Encrypt mailt hierheen als verlengen misgaat."
+    vraag_email "Hiermee log je in op het panel. Let's Encrypt mailt naar dit adres als het verlengen van je certificaat misgaat."
     local std_naam=${RN_DOMEIN:-Pterodactyl}
     while true; do
-      vraag RN_NAAM "Naam van je panel" "Zie je bovenin het panel en in het tabblad." "$std_naam"
+      vraag RN_NAAM "Naam van je panel" "Die zie je bovenin het panel en in het tabblad van je browser." "$std_naam"
       [[ "$RN_NAAM" =~ ^[[:alnum:]][[:alnum:]\ ._\'-]{0,48}$ ]] && break
       [[ $NIET_INTERACTIEF == 1 ]] && stop_met "RN_NAAM '$RN_NAAM' kan niet." "Letters, cijfers, spaties, punt, streepje; hooguit 49 tekens."
       let_op "Houd het bij letters, cijfers, spaties, punt en streepje."; RN_NAAM=""
@@ -920,7 +920,7 @@ vragenronde_pterodactyl() {
     if [[ $NIET_INTERACTIEF == 1 || -n "$RN_DB_OPEN" ]]; then ja_nee RN_DB_OPEN n
     else
       local dbo=""
-      vraag_jn dbo "Database openzetten voor je eigen pc?" "Om met HeidiSQL of iets dergelijks vanaf je eigen pc te verbinden. Standaard dicht: dan kan het veilig via een SSH-tunnel." n
+      vraag_jn dbo "Database openzetten voor je eigen pc?" "Om vanaf je eigen pc met HeidiSQL of een ander programma te verbinden. Standaard blijft hij dicht; je kunt er dan nog steeds bij via een SSH-tunnel." n
       RN_DB_OPEN=$dbo
     fi
   else
@@ -933,7 +933,7 @@ vragenronde_pterodactyl() {
   done
 
   if [[ $RN_MODUS == wings ]]; then
-    vraag RN_KOPPEL "Plak het koppelcommando uit je panel (mag leeg)" "Panel, Admin, Nodes, jouw node, Configuration, Generate Token. Leeg: later zelf koppelen." ""
+    vraag RN_KOPPEL "Plak het koppelcommando uit je panel (mag leeg)" "Je vindt het in je panel bij Admin, Nodes, jouw node, Configuration, Generate Token. Laat je het leeg, dan koppel je later zelf." ""
   fi
 }
 
@@ -972,13 +972,13 @@ samenvatting_pterodactyl() {
   done
   if [[ $RN_MODUS == alles && $RN_FIREWALL != j ]]; then
     echo
-    let_op "Zonder firewall is MariaDB (poort 3306) van buitenaf bereikbaar, want gameservers hebben hem nodig."
-    grijs "Zet zelf poort 3306 dicht voor alles behalve 172.18.0.0/16, of laat de firewall aan."
+    let_op "Zonder firewall is MariaDB (poort 3306) van buitenaf bereikbaar, omdat je gameservers hem nodig hebben."
+    grijs "Sluit poort 3306 zelf af voor alles behalve 172.18.0.0/16, of laat de firewall aan."
   fi
   echo
   [[ $RN_SSL == j ]] && grijs "Met Starten ga je akkoord met de voorwaarden van Let's Encrypt (letsencrypt.org/repository)."
-  grijs "Duurt meestal 5 tot 10 minuten. Alles wat er gebeurt komt in $LOG."
-  grijs "Wachtwoorden komen in $GEGEVENS (alleen leesbaar voor root)."
+  grijs "Dit duurt meestal 5 tot 10 minuten. Alles wat er gebeurt, komt in $LOG."
+  grijs "De wachtwoorden worden bewaard in $GEGEVENS (alleen leesbaar voor root)."
   if [[ $NIET_INTERACTIEF == 0 ]]; then
     local ga=""
     vraag_jn ga "Starten?" "" j
@@ -1561,7 +1561,7 @@ meet_pterodactyl() { # gebruikt PANEEL_URL, RN_SSL, RN_DOMEIN, RN_MODUS
       if [[ "$code" == "401" ]]; then meet goed "Wings" "draait, API antwoordt op 8080"
       else meet let "Wings" "draait, API gaf HTTP ${code:-geen antwoord}"; fi
     elif [[ ! -s /etc/pterodactyl/config.yml ]]; then
-      meet let "Wings" "geinstalleerd, wacht op koppeling met je panel"
+      meet let "Wings" "geïnstalleerd, wacht op koppeling met je panel"
     else
       meet fout "Wings" "draait niet"
     fi
@@ -1572,7 +1572,7 @@ meet_pterodactyl() { # gebruikt PANEEL_URL, RN_SSL, RN_DOMEIN, RN_MODUS
         -H "Origin: $PANEEL_URL" -H "Access-Control-Request-Method: GET" 2>/dev/null \
         | tr -d '\r' | awk -F': ' 'tolower($1)=="access-control-allow-origin"{print $2}')
       if [[ "$origin" == "$PANEEL_URL" ]]; then meet goed "Browser" "panel mag met Wings praten (console, hartje)"
-      else meet fout "Browser" "Wings staat het panel niet toe (${origin:-geen antwoord}); zie allowed_origins in /etc/pterodactyl/config.yml"; fi
+      else meet fout "Browser" "Wings laat het panel niet toe (${origin:-geen antwoord}); kijk bij allowed_origins in /etc/pterodactyl/config.yml"; fi
     fi
   fi
   if [[ -f "$PANEEL/artisan" && -x /usr/local/bin/wings ]]; then
@@ -1721,8 +1721,8 @@ eindscherm_pterodactyl() {
       nu+=("Stel mail in bij Admin, Settings, Mail.") ;;
     wings)
       if [[ -z "$RN_KOPPEL" ]]; then
-        nu+=("Panel, Admin, Nodes, jouw node, Configuration, Generate Token.")
-        nu+=("Draai deze installer opnieuw en plak dat commando, of: systemctl restart wings na wings configure.")
+        nu+=("Ga in je panel naar Admin, Nodes, jouw node, Configuration en klik op Generate Token.")
+        nu+=("Draai deze installer opnieuw en plak dat commando. Of voer zelf wings configure uit en start Wings daarna opnieuw met systemctl restart wings.")
       else
         nu+=("Kijk in je panel bij Admin, Nodes: de node hoort een groen hartje te hebben.")
       fi ;;
@@ -1730,7 +1730,7 @@ eindscherm_pterodactyl() {
   local i
   for i in "${!nu[@]}"; do printf '    %s%s%d%s  %s\n' "$ERTS" "$B" $(( i + 1 )) "$R" "${nu[i]}"; done
   echo
-  grijs "Iets toevoegen of bijwerken? Draai dezelfde regel nog een keer."
+  grijs "Iets toevoegen of bijwerken? Plak hetzelfde commando gewoon nog een keer."
   [[ $RN_MODUS != wings ]] && grijs "Het wachtwoord staat ook in $GEGEVENS (alleen root)."
   if [[ $RN_MODUS == alles ]]; then
     if [[ $RN_DB_OPEN == j ]]; then grijs "De database staat open op ${PUBLIEK_IP}:3306. Dichtzetten kan via het menu."
@@ -1898,9 +1898,9 @@ actie_bijwerken() {
     else printf '    %s%-13s%s v%s, de nieuwste\n' "$D" "Wings" "$R" "$WINGS_VERSIE"; fi
   fi
   echo
-  grijs "Pterodactyl 2.0 is nog niet stabiel. Deze installer blijft op 1.x tot de overstap getest is."
+  grijs "Pterodactyl 2.0 is nog niet stabiel. Deze installer werkt daarom alleen bij binnen 1.x, tot de overstap naar 2.0 getest is."
   if [[ $nieuw_p == n && $nieuw_w == n ]]; then
-    echo; goed "Je hebt de nieuwste 1.x. Niets te doen."; echo; return 0
+    echo; goed "Je hebt de nieuwste 1.x al. Er is niets te doen."; echo; return 0
   fi
   if [[ $nieuw_p == j ]]; then
     [[ "$PANEEL_VERSIE" =~ ^1\. ]] || stop_met "Panel v$PANEEL_VERSIE is geen 1.x." "Deze installer werkt alleen binnen 1.x bij."
@@ -1927,8 +1927,8 @@ actie_bijwerken() {
       for f in "${AANGEPAST[@]}"; do (( n++ < 4 )) && grijs "$f  (aangepast)"; done
       for f in "${TOEGEVOEGD[@]}"; do (( n++ < 6 )) && grijs "$f  (erbij)"; done
       echo
-      let_op "Bijwerken pakt $PANEEL_TAG uit over de oude bestanden. Wat aangepast is, wordt overschreven;"
-      grijs "je thema of addon werkt daarna waarschijnlijk niet meer. Toegevoegde bestanden blijven staan."
+      let_op "Bijwerken overschrijft de aangepaste bestanden, dus je thema of addon werkt daarna waarschijnlijk niet meer."
+      grijs "De installer pakt $PANEEL_TAG uit over de oude bestanden. Bestanden die je zelf hebt toegevoegd, blijven staan."
       if [[ $NIET_INTERACTIEF == 1 ]]; then
         [[ "${RN_FORCEER:-}" =~ ^(j|y|1|ja|yes)$ ]] || stop_met "Gestopt: er zijn aanpassingen gevonden." "Wil je toch bijwerken, en mogen die aanpassingen overschreven worden? Zet RN_FORCEER=y."
       else
@@ -2025,7 +2025,7 @@ actie_db_wissel() {
     PLAN=("Database dichtzetten|s_db_dicht")
   else
     info "Nu kunnen alleen je gameservers bij de database."
-    let_op "Open betekent: iedereen op internet kan proberen in te loggen op poort 3306."
+    let_op "Zet je hem open, dan kan iedereen op internet proberen in te loggen op poort 3306."
     grijs "De wachtwoorden die het panel maakt zijn sterk, maar een SSH-tunnel blijft veiliger."
     local ga=""; vraag_jn ga "Openzetten?" "" n; [[ $ga == j ]] || klaar_zonder "Niets veranderd."
     PLAN=("Database openzetten|s_db_open")
@@ -2043,8 +2043,8 @@ actie_db_wissel() {
   groet
 }
 db_tunnel_tip() {
-  grijs "Van buiten erbij, zoals met HeidiSQL? Gebruik een SSH-tunnel: SSH naar ${PUBLIEK_IP} met je serverlogin,"
-  grijs "en dan als database-host 172.18.0.1, poort 3306, met gebruiker en wachtwoord uit het panel."
+  grijs "Wil je er van buiten bij, bijvoorbeeld met HeidiSQL? Gebruik dan een SSH-tunnel naar ${PUBLIEK_IP} met je serverlogin,"
+  grijs "en vul daarna 172.18.0.1 in als host, met poort 3306 en de gebruiker en het wachtwoord uit het panel."
 }
 
 # ---------------------------------------------------------------------------
@@ -2080,7 +2080,7 @@ meet_sites() {
   local s dom poort soort code url
   if [[ $WEB == apache || $WEB == caddy ]]; then
     code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1/ || true)
-    meet let "${WEB^}" "draait (HTTP ${code:-geen antwoord} op 80); die meet ik alleen, die beheer ik niet"
+    meet let "${WEB^}" "draait (HTTP ${code:-geen antwoord} op poort 80). Ik controleer hem alleen, ik beheer hem niet."
   fi
   (( ${#SITES[@]} )) || { [[ $WEB == nginx || -z "$WEB" ]] && meet let "Sites" "geen sites van deze installer"; return 0; }
   for s in "${SITES[@]}"; do
@@ -2181,9 +2181,9 @@ actie_verwijderen_ptero() {
   echo
   local weg="Wings, de containers"
   [[ $HEEFT_PANEEL == j ]] && weg="het panel, de paneldatabase, de wachtrij, de site in nginx, $weg"
-  let_op "Weg gaan: $weg."
+  let_op "Dit wordt verwijderd: $weg."
   info "Eerst een backup naar $BACKUP_MAP."
-  grijs "PHP, MariaDB, nginx en Docker blijven staan; daar kan ander werk van afhangen."
+  grijs "PHP, MariaDB, nginx en Docker blijven staan, want andere dingen op je server kunnen ze nodig hebben."
   if [[ $HEEFT_WINGS == j ]]; then
     VERWIJDER_SERVERS=""
     vraag_jn VERWIJDER_SERVERS "Ook alle gameservers en hun bestanden?" "Ze staan in /var/lib/pterodactyl." n
@@ -2198,7 +2198,7 @@ actie_verwijderen_ptero() {
   PLAN+=("Statusbestand|s_verwijder_staat_ptero")
   voer_uit "Verwijderen"
   echo
-  goed "Pterodactyl is weg. Backup: $(cat "$WERKMAP/backup" 2>/dev/null)"
+  goed "Pterodactyl is verwijderd. Backup: $(cat "$WERKMAP/backup" 2>/dev/null)"
   groet
 }
 
@@ -2304,11 +2304,11 @@ actie_node() {
   local id token; id=$(cat "$WERKMAP/nieuwe-node"); token=$(cat "$WERKMAP/token"); rm -f "$WERKMAP/token"
   local koppel="cd /etc/pterodactyl && sudo wings configure --panel-url $url --token $token --node $id"
   echo
-  printf '  %s%sPlak dit op de nieuwe server:%s\n\n' "$ERTS" "$B" "$R"
+  printf '  %s%sPlak dit commando op de nieuwe server:%s\n\n' "$ERTS" "$B" "$R"
   local poorten; poorten=$(staat_lees PTERO_POORTEN); poorten=${poorten:-$MC_POORTEN}
   printf "    RN_JA=1 RN_MODUS=wings%s RN_POORTEN='%s' RN_KOPPEL='%s' bash <(curl -fsSL https://raw.githubusercontent.com/ITCompleet/riantnode-installer/main/install.sh)\n" "${NN_DOMEIN:+ RN_DOMEIN=$NN_DOMEIN}" "$poorten" "$koppel"
   echo
-  grijs "De sleutel mag alleen bij nodes, zoals de knop Generate Token in het panel. Je ziet hem bij Application API."
+  grijs "De sleutel geeft alleen toegang tot nodes, net als de knop Generate Token in je panel. Je vindt hem terug bij Application API."
   [[ $url == http://* ]] && grijs "Je panel draait zonder SSL: Wings koppelt dan met --allow-insecure."
   groet
 }
@@ -2378,7 +2378,7 @@ welkom_html() { # map, doelmap, adres, soort, ssl (j/n), app-poort (bij doorstur
   if [[ $soort == doorsturen ]]; then
     hoe_html="<h2>Zo komt je app hier<span class=\"punt\">.</span></h2>
     <p>Deze site stuurt bezoekers door naar je app op <strong>127.0.0.1:${app}</strong>. Die draait nog niet, daarom zie je mij. Start je app op die poort en ik ben weg.</p>
-    <p>Van buiten blijft poort ${app} dicht: alleen deze site komt erbij.</p>"
+    <p>Van buiten blijft poort ${app} afgesloten: alleen deze site is bereikbaar.</p>"
   else
     hoe_html="<h2>Zo zet je je site erop<span class=\"punt\">.</span></h2>
     <p>Vanaf je eigen computer, in de map met je site:</p>
@@ -2471,7 +2471,7 @@ ${icoon}
   </div>
   <footer>
     <span>Deze server is van de eigenaar, niet van ons.</span>
-    <span>Neergezet met de <a href="https://github.com/ITCompleet/riantnode-installer">RiantNode-installer</a>. Nog een site erbij? Draai hem opnieuw.</span>
+    <span>Neergezet met de <a href="https://github.com/ITCompleet/riantnode-installer">RiantNode-installer</a>. Nog een site erbij? Draai de installer opnieuw.</span>
   </footer>
 </div>
 <script>
@@ -2601,7 +2601,7 @@ actie_site() {
     stop_met "${WEB^} draait op deze server." "Sites zet deze installer neer met nginx. Twee webservers op poort 80 en 443 botsen."
   fi
   kop "$([[ $WEB == nginx ]] && echo 'Site toevoegen' || echo 'Webserver installeren')"
-  vraag_domein "Domein van de site" "Met een A-record naar ${PUBLIEK_IP}. Leeg laten: de site komt op het IP-adres, zonder SSL." RN_SITE_DOMEIN
+  vraag_domein "Domein van de site" "Met een A-record naar ${PUBLIEK_IP}. Laat je het leeg, dan komt de site op het IP-adres, zonder SSL." RN_SITE_DOMEIN
   if [[ -n "$RN_SITE_DOMEIN" ]]; then
     [[ -f "$(site_bestand "$RN_SITE_DOMEIN")" ]] && stop_met "$RN_SITE_DOMEIN staat er al." "Kies Site verwijderen als je hem opnieuw wilt neerzetten."
     [[ "$RN_SITE_DOMEIN" == "$(staat_lees PTERO_DOMEIN)" ]] && stop_met "$RN_SITE_DOMEIN is het adres van je panel."
@@ -2638,7 +2638,7 @@ actie_site() {
   fi
   if [[ $RN_SITE_SOORT == doorsturen ]]; then
     while true; do
-      vraag RN_SITE_APP "Op welke poort luistert je app?" "Alleen op deze server. Van buiten blijft hij dicht." "3000"
+      vraag RN_SITE_APP "Op welke poort luistert je app?" "Je app hoeft alleen op deze server te luisteren. Van buiten blijft hij afgesloten." "3000"
       [[ "$RN_SITE_APP" =~ ^[0-9]+$ ]] && (( RN_SITE_APP >= 1 && RN_SITE_APP <= 65535 )) && break
       [[ $NIET_INTERACTIEF == 1 ]] && stop_met "RN_SITE_APP '$RN_SITE_APP' is geen poort."
       let_op "Dat is geen poort."; RN_SITE_APP=""
@@ -2704,7 +2704,7 @@ actie_site() {
   toon_kaart "Je site" "$tip" "$S_ADRES"
   echo
   [[ $RN_SITE_DB == j ]] && grijs "De databasegegevens staan ook in $GEGEVENS (alleen root)."
-  grijs "Nog een site erbij? Draai dezelfde regel nog een keer."
+  grijs "Nog een site erbij? Plak hetzelfde commando gewoon nog een keer."
   vragen_regel
   groet
 }
@@ -2751,7 +2751,7 @@ actie_site_weg() {
   PLAN=("Bestanden bewaren|s_site_weg_bewaar" "Site uit nginx|s_site_weg_nginx" "Statusbestand|s_site_weg_staat")
   voer_uit "Site verwijderen"
   echo
-  goed "$SW is weg. Bewaard in $(cat "$WERKMAP/bewaard" 2>/dev/null)."
+  goed "$SW is verwijderd. De bestanden zijn bewaard in $(cat "$WERKMAP/bewaard" 2>/dev/null)."
   groet
 }
 
@@ -2789,14 +2789,14 @@ s_web_weg() {
 actie_web_weg() {
   kop "Webserver verwijderen"
   echo
-  let_op "Weg gaan: $(printf '%s, ' "${SITES[@]}" | sed 's/, $//')$([[ $HEEFT_PANEEL == j ]] && echo '. nginx blijft, het panel heeft hem nodig.' || echo ', en nginx zelf.')"
+  let_op "Dit wordt verwijderd: $(printf '%s, ' "${SITES[@]}" | sed 's/, $//')$([[ $HEEFT_PANEEL == j ]] && echo '. nginx blijft, het panel heeft hem nodig.' || echo ', en nginx zelf.')"
   info "De bestanden en databases gaan naar $BEWAAR_MAP."
   local bevestig=""
   vraag bevestig "Typ verwijderen om door te gaan" "Al het andere stopt zonder iets te veranderen." ""
   [[ "$bevestig" == "verwijderen" ]] || klaar_zonder "Gestopt. Er is niets veranderd."
   PLAN=("Sites weghalen, bestanden bewaard|s_web_weg")
   voer_uit "Verwijderen"
-  echo; goed "De webserver is weg."; groet
+  echo; goed "De webserver is verwijderd."; groet
 }
 
 # ---------------------------------------------------------------------------
@@ -2820,13 +2820,13 @@ hoofdmenu() {
       else MENU+=("dbwissel|Database openzetten|Nu kunnen alleen je gameservers erbij. Zet open om vanaf je eigen pc te verbinden, met HeidiSQL of iets dergelijks.||"); fi
     fi
     MENU+=("bijwerken|Bijwerken|$versie_tekst||")
-    MENU+=("controleren|Controleren|Meten of alles draait.||")
+    MENU+=("controleren|Controleren|Kijkt of alles werkt.||")
     [[ $PTERO_EIGEN == j ]] || uit="Kan niet: niet door deze installer neergezet."
     MENU+=("verwijderen|Verwijderen|Alles van Pterodactyl, met eerst een backup.|$uit|")
   fi
   MENU+=("kop|Webserver")
   if [[ $WEB == apache || $WEB == caddy ]]; then
-    MENU+=("webcontrole|Controleren|${WEB^} meten.||")
+    MENU+=("webcontrole|Controleren|Kijkt of ${WEB^} en je sites antwoorden.||")
     MENU+=("site|Site toevoegen||Kan niet: ${WEB^} is niet van deze installer.|")
   elif (( ${#SITES[@]} == 0 )); then
     if [[ $HEEFT_PANEEL == j ]]; then MENU+=("site|Site toevoegen|Naast het panel, op dezelfde nginx.||")
@@ -2835,7 +2835,7 @@ hoofdmenu() {
     MENU+=("site|Site toevoegen|Nu: $(printf '%s, ' "${SITES[@]}" | sed 's/, $//').||")
     MENU+=("siteweg|Site verwijderen|De bestanden gaan naar $BEWAAR_MAP.||")
     MENU+=("webbij|Bijwerken|nginx, PHP en certbot.||")
-    MENU+=("webcontrole|Controleren|Sites en certificaten meten.||")
+    MENU+=("webcontrole|Controleren|Kijkt of je sites en certificaten in orde zijn.||")
     MENU+=("webweg|Verwijderen|De webserver en zijn sites, met eerst een backup.||")
   fi
   MENU+=("kop|Verder")
