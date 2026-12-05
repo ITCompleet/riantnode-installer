@@ -332,7 +332,7 @@ hulp() {
     RN_NAAM         naam van het panel                     (standaard: het domein, anders Pterodactyl)
     RN_EGGS         eggs, met spaties: fivem redm rust palworld valheim node python   (standaard: fivem)
     RN_WELKOM       y/n  welkomstbericht bij de eerste inlog (standaard: y)
-    RN_DB_OPEN      y/n  databases ook van buiten bereikbaar (standaard: n, gebruik een SSH-tunnel)
+    RN_DB_OPEN      y/n  database openzetten voor je eigen pc (standaard: n, gebruik een SSH-tunnel)
     RN_GEBRUIKER    gebruikersnaam van de beheerder        (standaard: beheer)
     RN_WACHTWOORD   wachtwoord van de beheerder            (leeg = sterk, gegenereerd)
     RN_TIJDZONE     tijdzone                               (standaard: Europe/Amsterdam)
@@ -576,7 +576,7 @@ intro() {
   fi
   echo "  In een paar minuten staat alles wat je kiest op deze server, aan elkaar gekoppeld."
   echo "  Eerst kijk ik wat er al staat. Er verandert niets voordat jij ja zegt."
-  [[ $VERSIE == *beta* ]] && printf '  %sDit is een bètaversie. Iets raar? Meld het op github.com/ITCompleet/riantnode-installer.%s\n' "$D" "$R"
+  [[ $VERSIE == *beta* ]] && printf '  %sDit is een bètaversie. Iets raars? Meld het op github.com/ITCompleet/riantnode-installer.%s\n' "$D" "$R"
   return 0
 }
 
@@ -920,7 +920,7 @@ vragenronde_pterodactyl() {
     if [[ $NIET_INTERACTIEF == 1 || -n "$RN_DB_OPEN" ]]; then ja_nee RN_DB_OPEN n
     else
       local dbo=""
-      vraag_jn dbo "Databases ook van buiten bereikbaar?" "Voor HeidiSQL en dergelijke. Standaard dicht: dan kan het veilig via een SSH-tunnel." n
+      vraag_jn dbo "Database openzetten voor je eigen pc?" "Om met HeidiSQL of iets dergelijks vanaf je eigen pc te verbinden. Standaard dicht: dan kan het veilig via een SSH-tunnel." n
       RN_DB_OPEN=$dbo
     fi
   else
@@ -961,7 +961,7 @@ samenvatting_pterodactyl() {
     else rijen+=("Beheerder|$RN_GEBRUIKER ($RN_EMAIL)"); fi
     rijen+=("Eggs|$eggs")
     rijen+=("Welkom|$([[ $RN_WELKOM == j ]] && echo 'bericht van RiantNode bij de eerste inlog' || echo 'geen')")
-    [[ $RN_MODUS == alles ]] && rijen+=("Databases|$([[ $RN_DB_OPEN == j ]] && echo 'ook van buiten bereikbaar op poort 3306' || echo 'alleen vanaf deze server (van buiten via een SSH-tunnel)')")
+    [[ $RN_MODUS == alles ]] && rijen+=("Database|$([[ $RN_DB_OPEN == j ]] && echo 'open voor je eigen pc, poort 3306' || echo 'alleen voor je gameservers (vanaf je pc via een SSH-tunnel)')")
     rijen+=("Tijdzone|$RN_TIJDZONE")
   fi
   [[ $RN_MODUS != panel ]] && rijen+=("Poorten|$RN_POORTEN")
@@ -1599,8 +1599,8 @@ meet_pterodactyl() { # gebruikt PANEEL_URL, RN_SSL, RN_DOMEIN, RN_MODUS
     fi
   fi
   if [[ -f "$PANEEL/artisan" ]] && [[ "$(sql "SELECT COUNT(*) FROM database_hosts" 2>/dev/null || echo 0)" -ge 1 ]]; then
-    if [[ "$(staat_lees PTERO_DB_OPEN)" == j || "${RN_DB_OPEN:-}" == j ]]; then meet let "Databases" "ook van buiten bereikbaar op poort 3306"
-    else meet goed "Databases" "alleen vanaf deze server"; fi
+    if [[ "$(staat_lees PTERO_DB_OPEN)" == j || "${RN_DB_OPEN:-}" == j ]]; then meet let "Database" "open voor internet op poort 3306"
+    else meet goed "Database" "alleen voor je gameservers"; fi
   fi
   if ufw status 2>/dev/null | grep -q 'Status: active'; then meet goed "Firewall" "aan"
   elif [[ "${RN_FIREWALL:-$(staat_lees PTERO_FIREWALL)}" == j ]]; then meet fout "Firewall" "ufw staat niet aan"; fi
@@ -1733,7 +1733,7 @@ eindscherm_pterodactyl() {
   grijs "Iets toevoegen of bijwerken? Draai dezelfde regel nog een keer."
   [[ $RN_MODUS != wings ]] && grijs "Het wachtwoord staat ook in $GEGEVENS (alleen root)."
   if [[ $RN_MODUS == alles ]]; then
-    if [[ $RN_DB_OPEN == j ]]; then grijs "Databases zijn van buiten bereikbaar op ${PUBLIEK_IP}:3306. Dichtzetten kan via het menu."
+    if [[ $RN_DB_OPEN == j ]]; then grijs "De database staat open op ${PUBLIEK_IP}:3306. Dichtzetten kan via het menu."
     else db_tunnel_tip; fi
   fi
   grijs "Logboek: $LOG"
@@ -1807,7 +1807,7 @@ actie_pterodactyl() {
   (( ${#GEKOZEN_EGGS[@]} )) && [[ $RN_MODUS != wings ]] && PLAN+=("Eggs importeren|s_eggs")
   [[ $RN_WELKOM == j && $RN_MODUS != wings ]] && PLAN+=("Welkomstbericht|s_welkom")
   [[ $RN_FIREWALL == j ]] && PLAN+=("Firewall|s_firewall")
-  [[ $RN_DB_OPEN == j ]] && PLAN+=("Databases van buiten|s_db_open")
+  [[ $RN_DB_OPEN == j ]] && PLAN+=("Database openzetten|s_db_open")
   PLAN+=("Statusbestand|s_staat_pterodactyl")
   [[ $RN_MODUS != wings ]] && schrijf_helper
   voer_uit "Installeren"
@@ -2016,28 +2016,28 @@ s_db_dicht() {
 }
 actie_db_wissel() {
   php_van_paneel
-  kop "Databases van buiten"
+  kop "$(db_open_staat && echo 'Database dichtzetten' || echo 'Database openzetten')"
   echo
   if db_open_staat; then
-    info "Nu: open, op ${PUBLIEK_IP}:3306."
+    info "Nu staat de database open op ${PUBLIEK_IP}:3306."
     grijs "Dichtzetten: gameservers blijven gewoon werken. Van buiten kan het dan via een SSH-tunnel."
     local ga=""; vraag_jn ga "Dichtzetten?" "" j; [[ $ga == j ]] || klaar_zonder "Niets veranderd."
-    PLAN=("Databases dicht|s_db_dicht")
+    PLAN=("Database dichtzetten|s_db_dicht")
   else
-    info "Nu: dicht. Alleen gameservers op deze server kunnen bij de databases."
+    info "Nu kunnen alleen je gameservers bij de database."
     let_op "Open betekent: iedereen op internet kan proberen in te loggen op poort 3306."
     grijs "De wachtwoorden die het panel maakt zijn sterk, maar een SSH-tunnel blijft veiliger."
     local ga=""; vraag_jn ga "Openzetten?" "" n; [[ $ga == j ]] || klaar_zonder "Niets veranderd."
-    PLAN=("Databases van buiten|s_db_open")
+    PLAN=("Database openzetten|s_db_open")
   fi
-  voer_uit "Databases"
+  voer_uit "Database"
   echo
   if db_open_staat; then
-    goed "Databases staan open op ${PUBLIEK_IP}:3306."
+    goed "De database staat open op ${PUBLIEK_IP}:3306."
     [[ "$PUBLIEK_IP" != "$LOKAAL_IP" ]] && grijs "Deze server zit achter NAT: stuur poort 3306 op je router door naar ${LOKAAL_IP}. In het panel blijft 172.18.0.1 staan; gebruik van buiten ${PUBLIEK_IP}."
     grijs "In HeidiSQL: host ${PUBLIEK_IP}, poort 3306, gebruiker en wachtwoord uit het panel."
   else
-    goed "Databases zijn dicht voor de buitenwereld."
+    goed "De database is weer dicht: alleen je gameservers kunnen erbij."
     db_tunnel_tip
   fi
   groet
@@ -2816,8 +2816,8 @@ hoofdmenu() {
     if [[ $HEEFT_PANEEL == j && -n "$PANEEL_TAG" && "v$PANEEL_VERSIE" != "$PANEEL_TAG" ]]; then versie_tekst="Van v$PANEEL_VERSIE naar $PANEEL_TAG."
     elif [[ $HEEFT_PANEEL == n && $HEEFT_WINGS == j && -n "$WINGS_TAG" && "v$WINGS_VERSIE" != "$WINGS_TAG" ]]; then versie_tekst="Wings van v$WINGS_VERSIE naar $WINGS_TAG."; fi
     if heeft_dbhost; then
-      if db_open_staat; then MENU+=("dbwissel|Databases van buiten|Nu open op poort 3306. Dichtzetten?||")
-      else MENU+=("dbwissel|Databases van buiten|Nu dicht. Openzetten voor HeidiSQL en dergelijke?||"); fi
+      if db_open_staat; then MENU+=("dbwissel|Database dichtzetten|Nu staat poort 3306 open voor iedereen op internet.||")
+      else MENU+=("dbwissel|Database openzetten|Nu kunnen alleen je gameservers erbij. Zet open om vanaf je eigen pc te verbinden, met HeidiSQL of iets dergelijks.||"); fi
     fi
     MENU+=("bijwerken|Bijwerken|$versie_tekst||")
     MENU+=("controleren|Controleren|Meten of alles draait.||")

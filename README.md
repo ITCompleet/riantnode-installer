@@ -1,6 +1,6 @@
 # RiantNode installer
 
-> **Bèta (versie 2.0.0-beta).** Werkt en is op meerdere systemen getest, maar nog niet op elke combinatie. Iets raar? Open een [issue](https://github.com/ITCompleet/riantnode-installer/issues).
+> **Bèta (versie 2.0.0-beta).** Werkt en is op meerdere systemen getest, maar nog niet op elke combinatie. Iets raars? Open een [issue](https://github.com/ITCompleet/riantnode-installer/issues).
 
 Pterodactyl, een webserver of allebei op je eigen server, met één commando. Draai hem later opnieuw om iets toe te voegen, bij te werken, te controleren of weg te halen: hij kijkt eerst wat er staat en laat je kiezen.
 
@@ -14,7 +14,7 @@ Draai het als root op Debian 12 of 13, of Ubuntu 22.04 of 24.04. Geen curl? Eers
 
 | Onderdeel | Keuzes |
 |---|---|
-| Pterodactyl | installeren (alles, alleen panel of alleen Wings), eggs toevoegen, node toevoegen, databases van buiten open of dicht, bijwerken, controleren, verwijderen |
+| Pterodactyl | installeren (alles, alleen panel of alleen Wings), eggs toevoegen, node toevoegen, de database open- of dichtzetten voor je eigen pc, bijwerken, controleren, verwijderen |
 | Webserver | installeren, een site toevoegen of verwijderen (statisch, PHP met of zonder database, doorsturen naar een app), bijwerken, controleren, verwijderen |
 
 Wat niet kan, staat er in het menu bij met de reden. Pterodactyl en de webserver kunnen naast elkaar op één server. Heb je eerder met versie 1 van deze installer geïnstalleerd, dan herkent hij dat en neemt hij het over.
@@ -29,13 +29,13 @@ Je beantwoordt een paar vragen; alles heeft een standaard, dus Enter is altijd g
 4. **Naam** van je panel. Standaard je domein, zonder domein "Pterodactyl".
 5. **Eggs**: FiveM staat aan, verder RedM, Rust, Palworld, Valheim en Discord-bots in Node.js of Python. Minecraft zit standaard in Pterodactyl.
 6. **Welkomstbericht** bij je eerste inlog, weg te klikken.
-7. **Databases van buiten**: standaard dicht, zie hieronder.
+7. **Database openzetten** voor je eigen pc: standaard dicht, zie hieronder.
 
 Na afloop meet hij of alles echt draait: de inlogpagina, de wachtrij, Wings, de verbinding tussen browser en Wings, de databasehost, het certificaat en de firewall. Wat hij niet kan bevestigen, staat niet groen. Daarna zie je je adres, gebruiker en wachtwoord, met een QR-code om het panel op je telefoon te openen.
 
 Wachtwoorden staan daarna ook in `/root/riantnode-installer.txt` (alleen leesbaar voor root). Het logboek staat in `/var/log/riantnode-installer.log`.
 
-## Databases van buiten
+## Database openzetten voor je eigen pc
 
 Gameservers praten met MariaDB via `172.18.0.1`. Dat adres bestaat alleen op de server zelf, dus met HeidiSQL of iets dergelijks kom je daar van buiten niet bij. Twee manieren:
 
@@ -63,7 +63,7 @@ Alle variabelen staan in `bash install.sh --help`. De belangrijkste:
 | `RN_DOMEIN` | domein van panel en node | leeg, alleen IP |
 | `RN_EMAIL` | e-mail van de beheerder | verplicht |
 | `RN_EGGS` | `fivem redm rust palworld valheim node python` | `fivem` |
-| `RN_DB_OPEN` | `y`/`n` databases van buiten | `n` |
+| `RN_DB_OPEN` | `y`/`n` database openzetten voor je eigen pc | `n` |
 | `RN_KOPPEL` | bij `wings`: het commando uit het panel | leeg |
 | `RN_SITE_DOMEIN`, `RN_SITE_SOORT` | site: domein en `statisch`, `php` of `doorsturen` | leeg, `statisch` |
 | `RN_FORCEER` | `y`: ook bijwerken als er een thema of addon is gevonden | leeg |
@@ -79,7 +79,7 @@ Met een domein vraagt de installer een certificaat aan bij Let's Encrypt. Daarme
 - **Achter NAT** (thuis of bij sommige clouds) praat Wings lokaal met het panel; dat lost de installer zelf op. Spelers hebben wel doorgestuurde poorten nodig op je router.
 - **FiveM op arm64** kan niet: FiveM bestaat alleen voor x86_64. Op arm64 slaat hij de game-eggs over.
 - **E-mail** stelt hij niet in. Doe dat in het panel bij Admin, Settings, Mail.
-- **Getest** in deze bèta: Debian 13 en Ubuntu 24.04 (panel v1.15.3, Wings v1.13.6), interactief en zonder vragen, en het overnemen van een installatie van versie 1. Nog niet: de route met een domein en Let's Encrypt, het openzetten van databases, Debian 12 en Ubuntu 22.04.
+- **Getest** in deze bèta: Debian 13 en Ubuntu 24.04 (panel v1.15.3, Wings v1.13.6), interactief en zonder vragen, en het overnemen van een installatie van versie 1. Nog niet: de route met een domein en Let's Encrypt, het openzetten van de database, Debian 12 en Ubuntu 22.04.
 
 ## Over
 
