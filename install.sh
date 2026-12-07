@@ -25,8 +25,9 @@ BEWAAR_MAP=/root/riantnode-bewaard
 WELKOM_MAP=/usr/share/riantnode
 GAME_EGGS="https://raw.githubusercontent.com/pterodactyl/game-eggs/main"
 GENERIC_EGGS="https://raw.githubusercontent.com/pelican-eggs/generic/main"
-# IP-reeksen van RiantNode-VPS'en (VirtFusion op node01, gelezen 02-12-2026).
-RIANT_REEKSEN="45.137.205.128/25 45.140.142.192/26"
+# IP-reeksen van RiantNode-VPS'en (VirtFusion op node01, gelezen 02-12-2026). Uit 45.140.140.0/26 zijn
+# alleen .38 t/m .40 van ons (Hercul, 07-12-2026), dus die staan er los in.
+RIANT_REEKSEN="45.137.205.128/25 45.140.142.192/26 45.140.140.38/32 45.140.140.39/32 45.140.140.40/32"
 MC_POORTEN="25565-25574"
 # Logo en lettertypen (Bitter en IBM Plex Sans, OFL) komen uit deze repo en worden in de pagina ingebakken:
 # zo laadt een welkomstpagina niets van Google of anderen. Controlesommen houden de bestanden eerlijk.
