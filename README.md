@@ -81,6 +81,27 @@ Heb je een domein, dan vraagt de installer een certificaat aan bij Let's Encrypt
 - **E-mail** stelt de installer niet voor je in. Dat doe je in het panel, bij Admin, Settings, Mail.
 - **Getest** in deze bèta: Debian 13 en Ubuntu 24.04 (panel v1.15.3, Wings v1.13.6), interactief en zonder vragen, het overnemen van een installatie van versie 1 en het openzetten van de database. Nog niet getest: de route met een domein en Let's Encrypt, het dichtzetten van de database, Debian 12 en Ubuntu 22.04.
 
+## Voor ontwikkelaars
+
+Alles staat in één bestand, `install.sh`. Wat op `main` staat, draaien mensen meteen via de one-liner, dus test een
+wijziging eerst.
+
+- **Syntax:** `bash -n install.sh`.
+- **Testen** doe je op een wegwerpserver of -container (Debian of Ubuntu, bij een container met nesting aan), elke keer
+  schoon opnieuw opgebouwd. Een server waar al een panel op staat, test de installatieroute niet meer. Zonder vragen
+  testen kan met `RN_JA=1` en de variabelen uit `bash install.sh --help`. Test de route die je raakt, en daarna
+  `RN_ACTIE=controleren`.
+- **Achter NAT** komt Wings niet via het eigen publieke IP bij het panel (hairpin); daarom praat Wings bij "alles" lokaal.
+  Houd daar rekening mee als je in een thuisnetwerk test.
+- **Logo en lettertypen** komen uit `assets/` in deze repo, met een controlesom per bestand in `MERK_BESTANDEN`. Pas je
+  een bestand aan, werk dan ook de som bij. Het script haalt ze van `main` op GitHub; met `RN_MERK_URL` wijs je een andere
+  plek aan.
+- **Laravel-opdrachten** in het panel eindigen bij een uitzondering soms met exitcode 0. Daarom controleert elke stap
+  daarna zelf in de database of het gelukt is; doe dat ook bij een nieuwe stap.
+- **Telemetrie:** `--telemetry=false` zet telemetrie in Pterodactyl 1.x juist aan. Gebruik `0`.
+- **MariaDB:** het panel komt binnen vanaf het eigen IP van de server, niet vanaf `172.18.0.1`, en MariaDB draait met
+  `skip-name-resolve`. De databasegebruiker staat er daarom voor beide adressen in.
+
 ## Over
 
 Gemaakt door [RiantNode](https://riantnode.com), open source onder de MIT-licentie. Gratis en zonder garantie: na de installatie is de server helemaal van jou.
